@@ -1,0 +1,36 @@
+services:
+  web:
+    image: ghcr.io/acme/web:2.4
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    networks:
+      - edge
+  api:
+    build:
+      context: ./api
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - edge
+      - data
+    environment:
+      LOG_LEVEL: info
+      FEATURE_FLAGS: compose-map
+  postgres:
+    image: postgres:16
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - data
+  redis:
+    image: redis:7-alpine
+    networks:
+      - data
+networks:
+  edge:
+  data:
+volumes:
+  pgdata:
